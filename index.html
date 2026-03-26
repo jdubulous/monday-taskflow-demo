@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TaskFlow \u2014 Monday.com Task Tracker</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#fafbfd;color:#1e293b;min-height:100vh}
+.header{background:#fff;border-bottom:1px solid #e2e8f0;padding:16px 32px;display:flex;align-items:center;justify-content:space-between}
+.header h1{font-size:22px;font-weight:700;color:#0f172a}
+.header h1 span{color:#0ea5e9}
+.badge{background:#ecfdf5;color:#059669;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:600}
+.tabs{display:flex;gap:0;background:#fff;border-bottom:1px solid #e2e8f0;padding:0 32px}
+.tab{padding:14px 24px;cursor:pointer;font-size:14px;font-weight:500;color:#64748b;border-bottom:2px solid transparent;transition:all .2s}
+.tab:hover{color:#0ea5e9}
+.tab.active{color:#0ea5e9;border-bottom-color:#0ea5e9}
+.content{max-width:1100px;margin:24px auto;padding:0 24px;animation:fadeUp .4s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:20px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.card h3{font-size:15px;font-weight:600;margin-bottom:12px;color:#0f172a}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:12px;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:.5px;padding:10px 14px;border-bottom:2px solid #e2e8f0}
+td{padding:12px 14px;border-bottom:1px solid #f1f5f9;font-size:14px}
+.status{display:inline-block;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:600}
+.status.done{background:#dcfce7;color:#15803d}
+.status.working{background:#dbeafe;color:#1d4ed8}
+.status.stuck{background:#fee2e2;color:#dc2626}
+.status.todo{background:#f1f5f9;color:#475569}
+.priority{font-size:13px;font-weight:600}
+.priority.high{color:#dc2626}
+.priority.medium{color:#f59e0b}
+.priority.low{color:#22c55e}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px}
+.dot.green{background:#22c55e;box-shadow:0 0 6px rgba(34,197,94,.4)}
+.dot.orange{background:#f59e0b;box-shadow:0 0 6px rgba(245,158,11,.4)}
+.auto-card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:20px;margin-bottom:14px;display:flex;align-items:flex-start;gap:16px}
+.auto-icon{font-size:28px;flex-shrink:0}
+.auto-card h4{font-size:14px;font-weight:600;margin-bottom:4px}
+.auto-card p{font-size:13px;color:#64748b;line-height:1.5}
+.auto-tag{display:inline-block;background:#eff6ff;color:#1d4ed8;padding:2px 10px;border-radius:999px;font-size:11px;font-weight:600;margin-top:6px}
+.col-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.col-card{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:16px;text-align:center}
+.col-card .icon{font-size:28px;margin-bottom:8px}
+.col-card h4{font-size:14px;font-weight:600;margin-bottom:4px}
+.col-card p{font-size:12px;color:#64748b}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin-bottom:20px}
+.stat-card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:20px;text-align:center}
+.stat-card .num{font-size:32px;font-weight:700;color:#0ea5e9}
+.stat-card .label{font-size:13px;color:#64748b;margin-top:4px}
+.bar-wrap{margin-bottom:10px}
+.bar-label{display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px}
+.bar{height:10px;border-radius:99px;background:#f1f5f9;overflow:hidden}
+.bar-fill{height:100%;border-radius:99px;animation:barGrow .8s ease forwards}
+@keyframes barGrow{from{width:0}}
+.info-card{background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px;padding:16px;margin-bottom:16px}
+.info-card h4{font-size:14px;font-weight:600;color:#0369a1;margin-bottom:6px}
+.info-card p{font-size:13px;color:#475569;line-height:1.6}
+footer{text-align:center;padding:24px;font-size:13px;color:#94a3b8;border-top:1px solid #e2e8f0;margin-top:32px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+
+<div class="header">
+<h1>\ud83d\udcca Task<span>Flow</span></h1>
+<span class="badge"><span class="dot green"></span> Board Active</span>
+</div>
+
+<div class="tabs">
+<div class="tab active" onclick="showTab(0)">Task Board</div>
+<div class="tab" onclick="showTab(1)">Automations</div>
+<div class="tab" onclick="showTab(2)">Board Structure</div>
+<div class="tab" onclick="showTab(3)">Analytics</div>
+</div>
+
+<!-- Tab 1: Task Board -->
+<div class="content tab-content" id="tab0">
+<div class="info-card">
+<h4>\ud83d\udca1 How It Works</h4>
+<p>A clean Monday.com board with status columns, priorities, and due dates. Tasks are grouped by status so you always know what needs attention first.</p>
+</div>
+<div class="card">
+<h3>\ud83d\uddd3\ufe0f This Week's Tasks</h3>
+<table>
+<thead><tr><th>Task</th><th>Status</th><th>Priority</th><th>Due Date</th><th>Owner</th></tr></thead>
+<tbody>
+<tr><td>Review client proposal</td><td><span class="status done">Done \u2705</span></td><td><span class="priority high">High</span></td><td>Mar 24</td><td>You</td></tr>
+<tr><td>Update project timeline</td><td><span class="status working">Working on it</span></td><td><span class="priority high">High</span></td><td>Mar 26</td><td>You</td></tr>
+<tr><td>Send weekly report</td><td><span class="status working">Working on it</span></td><td><span class="priority medium">Medium</span></td><td>Mar 26</td><td>You</td></tr>
+<tr><td>Schedule team check-in</td><td><span class="status todo">To Do</span></td><td><span class="priority medium">Medium</span></td><td>Mar 27</td><td>You</td></tr>
+<tr><td>Organize shared drive</td><td><span class="status todo">To Do</span></td><td><span class="priority low">Low</span></td><td>Mar 28</td><td>You</td></tr>
+<tr><td>Follow up with vendor</td><td><span class="status stuck">Stuck</span></td><td><span class="priority high">High</span></td><td>Mar 25</td><td>You</td></tr>
+<tr><td>Draft meeting agenda</td><td><span class="status done">Done \u2705</span></td><td><span class="priority low">Low</span></td><td>Mar 24</td><td>You</td></tr>
+<tr><td>Research new tools</td><td><span class="status todo">To Do</span></td><td><span class="priority low">Low</span></td><td>Mar 29</td><td>You</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<!-- Tab 2: Automations -->
+<div class="content tab-content hidden" id="tab1">
+<div class="info-card">
+<h4>\u26a1 Monday.com Automations</h4>
+<p>Two simple automations that keep your board up to date without manual work. Set once, runs forever.</p>
+</div>
+<div class="auto-card">
+<div class="auto-icon">\u23f0</div>
+<div>
+<h4>Automation 1: Due Date Reminder</h4>
+<p><strong>When</strong> a task's due date is tomorrow \u2192 <strong>Send a notification</strong> to the task owner with the task name and due date. Never miss a deadline again.</p>
+<span class="auto-tag"><span class="dot green"></span> Active \u2014 Triggered 12 times this week</span>
+</div>
+</div>
+<div class="auto-card">
+<div class="auto-icon">\ud83d\udd04</div>
+<div>
+<h4>Automation 2: Auto Status Update</h4>
+<p><strong>When</strong> all sub-items are marked as Done \u2192 <strong>Change the parent item's status</strong> to "Done" automatically. Keeps your board clean without manual updates.</p>
+<span class="auto-tag"><span class="dot green"></span> Active \u2014 Triggered 8 times this week</span>
+</div>
+</div>
+<div class="card">
+<h3>\ud83d\udcca Automation Run Log</h3>
+<table>
+<thead><tr><th>Time</th><th>Automation</th><th>Action</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td>Today, 9:00 AM</td><td>Due Date Reminder</td><td>Notified: "Update project timeline" due tomorrow</td><td><span class="status done">Sent</span></td></tr>
+<tr><td>Today, 8:45 AM</td><td>Auto Status Update</td><td>"Review client proposal" \u2192 Done</td><td><span class="status done">Applied</span></td></tr>
+<tr><td>Yesterday, 9:00 AM</td><td>Due Date Reminder</td><td>Notified: "Follow up with vendor" due tomorrow</td><td><span class="status done">Sent</span></td></tr>
+<tr><td>Yesterday, 3:22 PM</td><td>Auto Status Update</td><td>"Draft meeting agenda" \u2192 Done</td><td><span class="status done">Applied</span></td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<!-- Tab 3: Board Structure -->
+<div class="content tab-content hidden" id="tab2">
+<div class="info-card">
+<h4>\ud83d\udee0\ufe0f Board Column Setup</h4>
+<p>Each column serves a purpose. This structure keeps your board clean, scannable, and easy to use every day.</p>
+</div>
+<div class="col-grid">
+<div class="col-card"><div class="icon">\u270d\ufe0f</div><h4>Task Name</h4><p>Text column \u2014 The task itself. Keep it short and action-oriented.</p></div>
+<div class="col-card"><div class="icon">\ud83d\udea6</div><h4>Status</h4><p>4 labels: To Do, Working on it, Stuck, Done. Color-coded for quick scanning.</p></div>
+<div class="col-card"><div class="icon">\u26a0\ufe0f</div><h4>Priority</h4><p>3 levels: High (red), Medium (yellow), Low (green). Sort by this to focus on what matters.</p></div>
+<div class="col-card"><div class="icon">\ud83d\udcc5</div><h4>Due Date</h4><p>Date column \u2014 Drives the reminder automation. Shows overdue items in red.</p></div>
+<div class="col-card"><div class="icon">\ud83d\udc64</div><h4>Owner</h4><p>People column \u2014 Who's responsible. Essential even for solo use (future-proofing).</p></div>
+<div class="col-card"><div class="icon">\ud83d\udcdd</div><h4>Notes</h4><p>Long text column \u2014 Extra context, links, or details. Hidden by default to keep things clean.</p></div>
+</div>
+</div>
+
+<!-- Tab 4: Analytics -->
+<div class="content tab-content hidden" id="tab3">
+<div class="stat-grid">
+<div class="stat-card"><div class="num">8</div><div class="label">Total Tasks</div></div>
+<div class="stat-card"><div class="num" style="color:#15803d">2</div><div class="label">Completed</div></div>
+<div class="stat-card"><div class="num" style="color:#1d4ed8">2</div><div class="label">In Progress</div></div>
+<div class="stat-card"><div class="num" style="color:#dc2626">1</div><div class="label">Stuck</div></div>
+</div>
+<div class="card">
+<h3>\ud83d\udcc8 Completion by Status</h3>
+<div style="padding:8px 0">
+<div class="bar-wrap"><div class="bar-label"><span>Done</span><span>25%</span></div><div class="bar"><div class="bar-fill" style="width:25%;background:#22c55e"></div></div></div>
+<div class="bar-wrap"><div class="bar-label"><span>Working on it</span><span>25%</span></div><div class="bar"><div class="bar-fill" style="width:25%;background:#3b82f6"></div></div></div>
+<div class="bar-wrap"><div class="bar-label"><span>To Do</span><span>37.5%</span></div><div class="bar"><div class="bar-fill" style="width:37.5%;background:#94a3b8"></div></div></div>
+<div class="bar-wrap"><div class="bar-label"><span>Stuck</span><span>12.5%</span></div><div class="bar"><div class="bar-fill" style="width:12.5%;background:#ef4444"></div></div></div>
+</div>
+</div>
+<div class="card">
+<h3>\ud83d\udcc5 Upcoming Deadlines</h3>
+<table>
+<thead><tr><th>Task</th><th>Due</th><th>Days Left</th><th>Priority</th></tr></thead>
+<tbody>
+<tr><td>Follow up with vendor</td><td>Mar 25</td><td style="color:#dc2626;font-weight:600">Overdue</td><td><span class="priority high">High</span></td></tr>
+<tr><td>Update project timeline</td><td>Mar 26</td><td>Today</td><td><span class="priority high">High</span></td></tr>
+<tr><td>Send weekly report</td><td>Mar 26</td><td>Today</td><td><span class="priority medium">Medium</span></td></tr>
+<tr><td>Schedule team check-in</td><td>Mar 27</td><td>1 day</td><td><span class="priority medium">Medium</span></td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<footer>Built with Monday.com Automations \u2014 Portfolio Demo \u2014 AI Automation Specialist</footer>
+
+<script>
+function showTab(n){
+document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',i===n));
+document.querySelectorAll('.tab-content').forEach((c,i)=>{c.classList.toggle('hidden',i!==n);if(i===n)c.style.animation='none',c.offsetHeight,c.style.animation='fadeUp .4s ease'});
+}
+</script>
+</body>
+</html>
